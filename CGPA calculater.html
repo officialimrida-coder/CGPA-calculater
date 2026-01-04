@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>All-in-One CGPA Calculator</title>
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #f0f4f8;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 40px 0;
+}
+
+.container {
+    background: #ffffff;
+    width: 850px;
+    max-width: 95%;
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+}
+
+h1 {
+    text-align: center;
+    color: #2c3e50;
+    margin-bottom: 25px;
+}
+
+h2 {
+    color: #34495e;
+    margin-top: 30px;
+    border-bottom: 1px solid #dcdcdc;
+    padding-bottom: 5px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 15px;
+}
+
+th, td {
+    padding: 12px;
+    text-align: center;
+}
+
+th {
+    background: #ecf0f1;
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+td input {
+    width: 90%;
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    outline: none;
+}
+
+td input:focus {
+    border-color: #2980b9;
+}
+
+.btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    background: #2980b9;
+    color: white;
+    font-size: 15px;
+    cursor: pointer;
+    transition: 0.3s;
+    margin: 5px;
+}
+
+.btn:hover {
+    background: #1f618d;
+}
+
+.remove-btn {
+    background: #c0392b;
+}
+
+.remove-btn:hover {
+    background: #922b21;
+}
+
+.actions {
+    text-align: center;
+    margin-top: 10px;
+}
+
+.result {
+    margin-top: 15px;
+    text-align: center;
+    font-size: 20px;
+    font-weight: bold;
+    color: #2c3e50;
+}
+
+@media (max-width:600px){
+    th,td{font-size:13px;}
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>All-in-One CGPA Calculator</h1>
+
+    <!-- Semester GPA Calculator -->
+    <h2>Semester GPA Calculator</h2>
+    <table id="semesterTable">
+        <thead>
+            <tr>
+                <th>Subject</th>
+                <th>Marks (0–100)</th>
+                <th>Credit Hours</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><input type="text" placeholder="e.g. Math"></td>
+                <td><input type="number" min="0" max="100"></td>
+                <td><input type="number" min="1"></td>
+                <td><button class="btn remove-btn" onclick="removeRow(this)">X</button></td>
+            </tr>
+        </tbody>
+    </table>
+    <div class="actions">
+        <button class="btn" onclick="addRow()">Add Subject</button>
+        <button class="btn" onclick="calculateSemesterGPA()">Calculate Semester GPA</button>
+    </div>
+    <div class="result" id="semesterResult"></div>
+
+    <!-- Simple Total GPA Calculator -->
+    <h2>Simple Total GPA Calculator</h2>
+    <table>
+        <tr>
+            <td>Previous GPA (CGPA):</td>
+            <td><input type="number" step="0.01" id="prevGPA" placeholder="e.g. 3.5"></td>
+        </tr>
+        <tr>
+            <td>Current Semester GPA:</td>
+            <td><input type="number" step="0.01" id="currentSemesterGPA" placeholder="Calculated above"></td>
+        </tr>
+    </table>
+    <div class="actions">
+        <button class="btn" onclick="calculateSimpleTotalGPA()">Calculate Total GPA</button>
+    </div>
+    <div class="result" id="simpleTotalGPAResult"></div>
+</div>
+
+<script>
+// Add / Remove Rows
+function addRow() {
+    const table = document.querySelector("#semesterTable tbody");
+    const row = table.insertRow();
+    row.innerHTML = `
+        <td><input type="text" placeholder="e.g. Physics"></td>
+        <td><input type="number" min="0" max="100"></td>
+        <td><input type="number" min="1"></td>
+        <td><button class="btn remove-btn" onclick="removeRow(this)">X</button></td>
+    `;
+}
+
+function removeRow(btn) {
+    btn.closest("tr").remove();
+}
+
+// Marks to grade points
+function getGradePoint(marks){
+    if(marks >= 85) return 4.0;
+    if(marks >= 80) return 3.7;
+    if(marks >= 75) return 3.3;
+    if(marks >= 70) return 3.0;
+    if(marks >= 65) return 2.7;
+    if(marks >= 60) return 2.3;
+    if(marks >= 55) return 2.0;
+    if(marks >= 50) return 1.7;
+    return 0.0;
+}
+
+// Semester GPA Calculation
+function calculateSemesterGPA() {
+    let totalPoints = 0, totalCredits = 0;
+    const rows = document.querySelectorAll("#semesterTable tbody tr");
+    rows.forEach(row => {
+        const marks = parseFloat(row.cells[1].querySelector("input").value);
+        const credits = parseFloat(row.cells[2].querySelector("input").value);
+        if(!isNaN(marks) && !isNaN(credits)){
+            totalPoints += getGradePoint(marks) * credits;
+            totalCredits += credits;
+        }
+    });
+    if(totalCredits === 0){
+        document.getElementById("semesterResult").innerText = "Please enter valid marks and credits.";
+        return;
+    }
+    const gpa = (totalPoints/totalCredits).toFixed(2);
+    document.getElementById("semesterResult").innerText = `Semester GPA: ${gpa}`;
+    document.getElementById("currentSemesterGPA").value = gpa; // autofill
+}
+
+// Simple Total GPA without credit hours
+function calculateSimpleTotalGPA(){
+    const prevGPA = parseFloat(document.getElementById("prevGPA").value);
+    const currentGPA = parseFloat(document.getElementById("currentSemesterGPA").value);
+
+    if(isNaN(prevGPA) || isNaN(currentGPA)){
+        document.getElementById("simpleTotalGPAResult").innerText = "Please enter both GPAs.";
+        return;
+    }
+
+    const totalGPA = (prevGPA + currentGPA) / 2;
+    document.getElementById("simpleTotalGPAResult").innerText = `Total GPA: ${totalGPA.toFixed(2)}`;
+}
+</script>
+</body>
+</html>
